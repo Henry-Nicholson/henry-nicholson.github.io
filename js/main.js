@@ -1929,6 +1929,13 @@
     item.built = true;
     item.w = item.section.clientWidth;
     item.h = item.section.clientHeight;
+    // The lichens on the text boxes (js/lichen.js) keep clear of the mushrooms and are laid out after them.
+    item.section.mushrooms = (item.model && item.model.fruits || []).filter(function (f) { return f.mush; }).map(function (f) {
+      var x0 = f.x, x1 = f.x;
+      f.mush.forEach(function (m) { var half = (m.W || m.cw) / 2; x0 = Math.min(x0, m.x - half); x1 = Math.max(x1, m.x + half); });
+      return { x0: x0, x1: x1, y: f.y - item.model.top };
+    });
+    item.section.dispatchEvent(new Event('myco'));
   }
 
   var headerHy = null;
@@ -2005,10 +2012,8 @@
   window.addEventListener('resize', requestMyco);
 
   var whenIdle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 120); };
-  whenLayoutReady(function () {
-    mycoReady = true;
+  function buildAll() {
     remeasure();
-    mountHeaderHypha();
     updateMyco();   // builds whatever is on or near the screen
     // Build the remaining sections one at a time while the browser is idle.
     (function buildNext() {
@@ -2020,6 +2025,17 @@
         buildNext();
       });
     })();
+  }
+  whenLayoutReady(function () {
+    mycoReady = true;
+    mountHeaderHypha();
+    buildAll();
+    // On a slow connection the web fonts can arrive after this and move the boxes, sometimes without
+    // changing the height of their section: then everything is laid out once more.
+    if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () {
+      mycoItems.forEach(function (it) { it.built = false; });
+      buildAll();
+    });
   });
 
   // Rebuild a network when its section really changes size (fonts, images, rotation).
