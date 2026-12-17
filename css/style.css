@@ -1201,3 +1201,9 @@ html.lb-lock { overflow: hidden; scrollbar-gutter: stable; }
 /* ---------- Slime mould (js/slime.js) creeping over the "Fungi and slime moulds" section of hobbies.html ---------- */
 .slime-layer { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
 @media print { .slime-layer { display: none; } }
+
+/* ---------- Lichens on the text boxes (js/lichen.js) ----------
+   Small canvases over the hyphae. Those on a card rise with it when the pointer is over it. */
+.lichen { position: absolute; z-index: 2; pointer-events: none; transition: transform .2s ease; }
+.lichen.lifted { transform: translateY(-3px); }
+@media print { .lichen { display: none; } }
